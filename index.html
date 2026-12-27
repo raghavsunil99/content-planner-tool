@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Content studio</title>
+<meta name="claude:search" content="A content planner and calendar for someone running several YouTube, Instagram, Facebook and X channels. Its main view is a weekly timeline with one row per channel, in a clean Apple-like style with light and dark modes. People capture ideas, plan one idea for many channels, see suggested times and posts, drag to reschedule, mark posts as posted, enter results and read analytics and topic mix. Also known as a social media calendar or editorial calendar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--el:light-dark(#fff,#2c2c2e);--fill:light-dark(#7676801f,#7676803d);--ink:light-dark(#000,#fff);--soft:light-dark(#5f5f66,#a1a1a8);--line:light-dark(#3c3c4326,#54545899);--blue:#0071e3;--link:light-dark(#0062cc,#58a9ff);--err:light-dark(#c9000f,#ff7a72);--now:light-dark(#d70015,#ff453a);--nowink:light-dark(#fff,#000);--pro:light-dark(#2a78d6,#3987e5);--per:light-dark(#eb6834,#d95926);--glass:light-dark(#ffffffc4,#2a2a2cc4);--rim:light-dark(#ffffffe0,#ffffff24);--sh:0 8px 30px light-dark(#0000001a,#00000066)}
+:root[data-theme=light],:root[data-look=light]{color-scheme:light}:root[data-theme=dark]:not([data-look=light]),:root[data-look=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-left:252px;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Telugu",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em}h3{font-size:15px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:6px 16px;border:0;border-radius:99px;background:var(--fill);color:var(--link);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--blue);color:#fff}button.go:hover{background:#0064ca}
+button.txt{background:none;padding-inline:8px;font-weight:500}button.txt:hover{text-decoration:underline}
+input,select,textarea{width:100%;min-height:44px;padding:9px 13px;border:0;border-radius:12px;background:var(--fill)}
+option{background:light-dark(#fff,#2c2c2e);color:light-dark(#000,#fff)}
+::placeholder{color:var(--soft);opacity:1}textarea{min-height:96px;resize:vertical;display:block}
+:focus-visible{outline:3px solid color-mix(in srgb,#0a84ff 65%,transparent);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:500}label>input,label>select,label>textarea{margin-top:5px;font-weight:400;font-size:16px}
+a{color:var(--link)}.soft{color:var(--soft);font-size:13px;font-weight:400}.err{color:var(--err);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.gl{background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);box-shadow:var(--sh),inset 0 0 0 .5px var(--rim),0 0 0 .5px var(--line)}
+
+/* sidebar, toolbar, tab bar */
+#side{position:fixed;inset:12px auto 12px 12px;width:228px;border-radius:22px;padding:16px 10px 12px;overflow:auto;z-index:4;display:flex;flex-direction:column}
+#side h3{padding:16px 12px 5px;font-size:13px;color:var(--soft)}#side b{padding:0 12px 12px;font-size:17px;font-weight:700}
+#side button:not(.seg *){justify-content:flex-start;gap:10px;width:100%;flex:none;border-radius:10px;padding:5px 12px;background:none;color:var(--ink);font-weight:400;font-size:15px;text-align:left}
+#side button:not(.seg *):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}#side button[aria-current],#side #chs button[aria-pressed=true]{background:var(--fill);font-weight:600}
+#nav svg{color:var(--link);flex:none}#nav .n{margin-left:auto;color:var(--soft);font-size:13px;font-weight:400}#chs button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#chs{flex:1 1 0;min-height:110px;overflow:auto}#side .look{padding-top:12px;flex:none}.look .seg{display:flex}
+#tabs{display:none}
+.wrap{max-width:1400px;padding:0 24px}
+#top{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:14px 0;pointer-events:none}#top>*{pointer-events:auto}
+#top .go{min-height:40px;padding-inline:18px;font-size:15px;box-shadow:var(--sh)}
+#q{width:210px;min-height:40px;border-radius:99px;padding-inline:16px;-webkit-appearance:none;appearance:none}
+.seg{display:inline-flex;border-radius:99px;padding:3px;background:var(--fill)}.seg.gl{background:var(--glass)}
+.seg button{flex:1 0 auto;min-height:34px;padding:0 14px;background:none;color:var(--ink);font-weight:500}.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 1px 4px #0003;font-weight:600}
+.ttl{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+#cap{display:flex;gap:8px;margin-bottom:16px}#cap input{background:var(--card);border-radius:99px;padding-inline:18px;flex:1}#cap button{min-height:44px;flex:none}#cap[hidden],#fc{display:none}
+
+main{padding-bottom:60px;container-type:inline-size}main>section{margin-bottom:28px}
+.head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.head h2{margin-right:auto}
+.note{padding:12px 16px;border-radius:14px;background:var(--card);margin-bottom:16px}
+.box,.idea,.view>*,.week,.month,.kpi>div,.lst{background:var(--card);border-radius:20px}
+.th{display:block;width:100%;height:100%}.cvs,.fr{overflow:hidden;border-radius:9px}
+
+/* posts */
+.chip{--k:light-dark(color-mix(in srgb,var(--c) 38%,#000),color-mix(in srgb,var(--c) 55%,#fff));display:block;width:100%;min-height:36px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--c) light-dark(38%,26%),var(--card));background:light-dark(color-mix(in srgb,var(--c) 40%,#fff),color-mix(in srgb,var(--c) 26%,#1c1c1e));color:var(--k);text-align:left;font-size:13px;line-height:1.2;font-weight:600;overflow:hidden}
+.chip:hover{background:light-dark(color-mix(in srgb,var(--c) 58%,#fff),color-mix(in srgb,var(--c) 36%,#1c1c1e))}
+.chip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.chip small{font-size:13px;font-weight:400;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.done .cv{opacity:.55}.chip.done .full{text-decoration:line-through}.chip.late{box-shadow:inset 0 0 0 2px var(--now)}
+.pi{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;flex:none;color:#fff}.pi svg{width:100%;height:100%}.pi.yt{background:#f03}.pi.ig{background:#d62976}.pi.fb{background:#0866ff}.pi.x{background:#000;box-shadow:inset 0 0 0 .5px #666}
+.due{display:grid;background:var(--card);border-radius:20px;padding:4px 18px}.due>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0}.due>div+div,.ch+.ch,.sug+.sug,.box .br+.br{border-top:.5px solid var(--line)}.due b{overflow-wrap:anywhere;font-weight:600}
+
+/* timeline: one row per channel */
+.week{overflow:hidden}.wr{display:grid;grid-template-columns:190px repeat(7,minmax(0,1fr));border-top:.5px solid var(--line)}.wr:first-child{border-top:0}
+.wr>*{border-left:.5px solid var(--line)}.wr>:first-child{border-left:0}
+.days>*{padding:8px 0;text-align:center;font-size:13px;color:var(--soft)}.days b{display:grid;place-items:center;width:32px;height:32px;margin:1px auto 0;border-radius:50%;font-size:18px;font-weight:500;color:var(--ink)}.days .now b{background:var(--now);color:var(--nowink);font-weight:700}
+.grp{padding:14px 20px 6px;color:var(--soft);font-size:13px;font-weight:600;border-top:.5px solid var(--line)}
+.who{padding:8px 10px 8px 20px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.2;font-weight:500}.who small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--soft)}
+.cell{padding:4px;display:grid;gap:4px;align-content:start;min-height:62px;position:relative}.cell:not(:has(.chip)){align-content:stretch}
+.add{min-height:34px;height:100%;width:100%;padding:0;border-radius:10px;background:none;color:var(--soft);opacity:.45;font-size:17px;font-weight:400}.add:hover,.add:focus-visible{opacity:1;background:var(--fill)}
+.add.tip{opacity:1;background:light-dark(#e6f1fd,#10273f);color:var(--link);font-size:13px;font-weight:600}.add.tip:hover{background:light-dark(#cfe4fb,#17395c)}
+.cell .chip{display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px;align-items:center;min-height:54px;position:relative}.cell .chip .cv{display:block;height:44px;border-radius:7px}.cell .chip .cv svg{width:71px}.cell .chip .tx{display:block}
+.nl{position:absolute;top:0;bottom:0;width:2px;background:var(--now);opacity:.55;pointer-events:none}
+.view{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.mon{padding:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}.fr{aspect-ratio:16/10;border-radius:14px}.mon h2{font-size:24px;line-height:1.15;margin:4px 0 10px;overflow-wrap:anywhere}
+.bin{padding:18px 20px;max-height:380px;overflow:auto}.sug{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0}.cvs{aspect-ratio:16/11}.sug b{font-weight:600;overflow-wrap:anywhere}
+
+/* analytics and strategy */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}.kpi>div{padding:16px 20px}.kpi b{display:block;font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.box{padding:18px 20px}.box>h2{margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:210px;align-items:end}.cols>div{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--soft);height:100%;grid-template-rows:1fr auto;text-align:center}.cols span{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:22px;height:100%}.cols i{display:block;border-radius:4px 4px 0 0}.cols i+i{border-radius:0}.cols em{font-style:normal;text-align:center;color:var(--ink);margin-inline:-16px}
+.key{display:inline-flex;gap:6px;align-items:center;font-size:13px}.key::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.br{display:grid;grid-template-columns:minmax(120px,1fr) 1.2fr auto;gap:12px;align-items:center;padding:9px 0}.br>:last-child{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}.br>button:last-child{text-align:center}.br>.txt{justify-content:flex-start;padding-left:0}
+.mt{height:8px;border-radius:4px;background:var(--fill);position:relative}.mt i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--c,var(--pro));max-width:100%}.mt u{position:absolute;top:-4px;width:2px;height:16px;border-radius:1px;background:var(--ink)}.mt+.soft{display:block;margin-top:6px}
+.heat{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:3px;font-size:13px;margin-top:12px}.heat i{height:26px;border-radius:6px;background:color-mix(in srgb,var(--pro) calc(var(--h)*1%),var(--fill))}.heat span{color:var(--soft);text-align:center}
+.bt{min-height:36px;padding:4px 13px}.bt[aria-pressed=true]{background:var(--blue);color:#fff}
+.cvp button{width:78px;height:50px;min-height:0;padding:0;border-radius:10px;overflow:hidden}.cvp button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
+.over{box-shadow:inset 0 0 0 3px var(--blue)}
+
+/* calendar */
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden}
+.month>b{font-weight:400;color:var(--soft);padding:10px 8px 6px;text-align:right;font-size:13px}
+.md{min-height:108px;padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer;border-top:.5px solid var(--line);border-left:.5px solid var(--line)}.md:nth-child(7n+1){border-left:0}
+.md.out .n{opacity:.5}.md.sel{background:light-dark(#eef5fe,#11233a)}
+.md .n{align-self:flex-end;min-height:28px;min-width:28px;padding:0 4px;background:none;color:var(--ink);font-weight:500}.md.now .n{background:var(--now);color:var(--nowink);font-weight:700}
+.md .chip{min-height:26px;padding:4px 7px;border-radius:7px;white-space:nowrap;text-overflow:ellipsis;font-weight:500}.md .chip span{display:inline}
+
+/* ideas, pipeline, channels */
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.idea{display:flex;flex-direction:column;gap:9px;padding:14px;overflow:hidden;overflow-wrap:anywhere}.idea>.cvs{margin:-14px -14px 3px;border-radius:0}
+.idea p{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.ask{display:grid;grid-template-columns:1.2fr 1fr 2fr auto;gap:12px;align-items:end;padding:18px 20px;background:var(--card);border-radius:20px;margin-bottom:16px}.ask button{min-height:44px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.pc{background:var(--fill);border-radius:20px;padding:10px;display:grid;gap:10px;align-content:start;min-height:240px}.pc h3{padding:4px 6px 0}.pc>p{padding:0 6px}
+.pc .idea{gap:7px;font-size:15px;cursor:grab;border-radius:14px}
+.pc button.t{all:unset;cursor:pointer;font-weight:600}.pc button.t:focus-visible{outline:3px solid #0a84ff}
+.pc select{min-height:36px;padding:4px 10px;font-size:14px}
+.lst{padding:4px 18px}.lst>p{padding:12px 0}.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0}.ch b{font-weight:600}.sh3{margin:20px 0 7px;padding-left:18px;color:var(--soft);font-size:13px}
+.empty{padding:40px 20px;border-radius:20px;background:var(--card);text-align:center}.empty h3{font-size:20px;margin-bottom:4px}
+.more .lst button{display:flex;justify-content:flex-start;gap:12px;width:100%;min-height:50px;padding:0;border-radius:0;background:none;color:var(--ink);font-weight:400;font-size:16px}.more .lst button+button{border-top:.5px solid var(--line)}.more .lst svg{color:var(--link)}
+
+/* sheets */
+dialog{width:min(680px,100vw - 24px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:26px;background:light-dark(#f2f2f7,#1c1c1e);color:var(--ink);box-shadow:0 20px 70px #0006;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}dialog>form{display:contents}
+.dh{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr) minmax(76px,auto);gap:8px;align-items:center;padding:14px 16px;flex:none}.dh h2{text-align:center;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dh>:first-child{justify-self:start}.dh>:last-child{justify-self:end}
+.ak{margin:0 20px 10px;padding:9px 14px;border-radius:14px;background:var(--el);flex:none}
+.db{grid-auto-rows:max-content;padding:4px 20px 24px;overflow:auto;display:grid;gap:18px;flex:1}
+dialog :is(input,select,textarea){background:var(--el)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.grpd{background:var(--el);border-radius:16px;padding:0 16px;margin:6px 0 14px}.grpd button{width:100%;justify-content:flex-start;gap:12px;min-height:50px;padding:0;border-radius:0;background:none;color:var(--ink);font-weight:400;font-size:15px;text-align:left}.grpd button+button{border-top:.5px solid var(--line)}
+.sw,input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px;height:31px;min-height:31px;margin:0 0 0 auto;padding:2px;border-radius:99px;background:light-dark(#d5d5da,#48484a)!important;flex:none;cursor:pointer;transition:background .2s}.sw::before,input[type=checkbox]::before{content:"";display:block;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0003;transition:transform .2s}
+[aria-checked=true] .sw,input[type=checkbox]:checked{background:light-dark(#34c759,#30d158)!important}[aria-checked=true] .sw::before,input[type=checkbox]:checked::before{transform:translateX(20px)}
+.tg{border-radius:18px;background:light-dark(#fff,#2c2c2e)}.tg :is(input,select,textarea){background:light-dark(#f2f2f7,#3a3a3c)}.tg>h3{padding:14px 16px 0;display:flex;gap:10px;align-items:center;font-size:16px}
+.tg>div{padding:12px 16px 16px;display:grid;gap:12px}.tg .t3{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:10px}
+.prop,.quote{padding:12px 14px;border-radius:12px;background:light-dark(#e6f1fd,#10273f);white-space:pre-wrap;overflow-wrap:anywhere}.quote{background:var(--el);max-height:240px;overflow:auto}
+#toast{z-index:9;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:8px 10px 8px 18px;border-radius:99px;display:flex;gap:10px;align-items:center;background:light-dark(#1c1c1e,#f2f2f7);color:light-dark(#fff,#000);box-shadow:var(--sh)}
+#toast[hidden]{display:none}#toast button{background:none;color:light-dark(#6cb4ff,#0062cc)}
+
+@container(max-width:900px){.view,.two{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:1fr 1fr}.ask{grid-template-columns:1fr 1fr}.ask .w{grid-column:1/-1}}
+@container(max-width:860px){.wr:not(.days){grid-template-columns:repeat(7,minmax(0,1fr))}.wr:not(.days) .who{grid-column:1/-1;padding:10px 16px 2px}.wr .who small{display:inline;margin-left:8px}.wr .who+*{border-left:0}.days{grid-template-columns:repeat(7,minmax(0,1fr))}.days>:first-child{display:none}.days>:nth-child(2){border-left:0}
+ .cell{padding:2px;min-height:48px}.cell .chip{grid-template-columns:minmax(0,1fr);padding:2px;min-height:44px}.cell .chip .cv{height:40px}.cell .chip .cv svg{width:100%}.cell .chip .tx{display:none}.add{min-height:44px}}
+@container(max-width:560px){.mon{grid-template-columns:minmax(0,1fr)}.cols>div:nth-child(even){font-size:0}.cols em{font-size:13px}.md{min-height:62px;padding:3px}.month>b{text-align:center;padding-inline:0}.md .n{align-self:center}.md .chip{min-height:0;height:7px;padding:0;font-size:0;pointer-events:none;background:var(--c)}.md .more{display:none}.due>div{grid-template-columns:auto minmax(0,1fr)}.due .acts{grid-column:1/-1}}
+@media(max-width:900px){
+ body{padding:0 0 calc(96px + env(safe-area-inset-bottom))}#side{display:none}#top{position:static;flex-wrap:wrap}.wrap{padding-inline:16px}#fc{display:block;width:auto;flex:1;background:var(--card);border-radius:99px;min-height:40px;padding-inline:14px}#q{flex:1;width:auto;background:var(--card);box-shadow:none}#newb{order:-1;margin-left:auto}#ws{order:-2}#top .sp{display:none}
+ #tabs{display:flex;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:auto;border-radius:99px;padding:5px;z-index:5}#tabs button{flex:1;flex-direction:column;gap:1px;padding:6px 0;background:none;color:var(--ink);font-size:13px;font-weight:500}#tabs [aria-current]{background:var(--fill);color:var(--link)}
+ #toast{bottom:calc(98px + env(safe-area-inset-bottom))}main button:not(.add,.chip,.n,.t){min-height:44px}}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100vw;max-width:none;border-radius:26px 26px 0 0}.tg .t3{grid-template-columns:1fr 1fr}.tg .t3 label:last-child{grid-column:1/-1}h1{font-size:32px}#q{flex-basis:120px}#fc{flex-basis:120px}}
+@media(prefers-reduced-motion:reduce){*,::before{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.gl,.seg.gl{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+<script>try{const l=localStorage.getItem('cp-look');if(l==='light'||l==='dark')document.documentElement.dataset.look=l}catch{}</script></head><body>
+<aside id="side" class="gl"><b>Content studio</b><nav id="nav" aria-label="Views"></nav><div id="chs"></div><div class="look"></div></aside>
+<div class="wrap">
+ <div id="top"><div class="seg gl" id="ws" role="group" aria-label="Workspace"></div><span class="sp"></span><claude-share></claude-share><select id="fc" aria-label="Channel"></select><input class="gl" id="q" type="search" placeholder="Search" aria-label="Search posts and ideas"><button class="go" id="newb" data-a="new">New Post</button></div>
+ <div class="ttl"><h1 id="ttl">Timeline</h1><span id="stat" class="soft" role="status">Loading your plan…</span></div>
+ <form id="cap"><input id="capt" aria-label="Quick idea" placeholder="Got an idea? Type it here" autocomplete="off" maxlength="300"><button>Save idea</button></form>
+ <div id="msg"></div>
+ <main id="main"></main>
+</div>
+<nav id="tabs" class="gl" aria-label="Main views"></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i), main=$('main'), dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PF={yt:{n:'YouTube',b:'YT',f:['Video','Short','Live','Community post'],cap:'Title and description',up:'https://studio.youtube.com/'},
+ ig:{n:'Instagram',b:'IG',f:['Reel','Carousel','Post','Story'],cap:'Caption',up:'https://www.instagram.com/'},
+ fb:{n:'Facebook',b:'FB',f:['Reel','Post','Video','Story'],cap:'Caption',up:'https://www.facebook.com/'},
+ x:{n:'X',b:'X',f:['Post','Thread','Video'],cap:'Post text',up:'https://x.com/compose/post'}};
+const ICO={yt:'<path d="M8 6l8 5-8 5z" fill="currentColor"/>',ig:'<rect x="5" y="5" width="12" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="11" cy="11" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/>',fb:'<path d="M12 18v-6h2.400l.4-2.600H12V8c0-.9.4-1.400 1.500-1.400H15V4.300C14.600 4.200 13.900 4 13 4c-2.200 0-3.600 1.300-3.600 3.600v1.800H7V12h2.400v6z" fill="currentColor"/>',x:'<path d="M6 6l10 10M16 6L6 16" stroke="currentColor" stroke-width="2.200"/>'};
+const WS={pro:'Professional',per:'Personal'}, STAGES=['Idea','Script','Shoot','Edit','Ready'];
+const VIEWS={week:'Timeline',month:'Calendar',ideas:'Ideas',pipeline:'Pipeline',analytics:'Analytics',strategy:'Strategy',channels:'Channels',more:'More'};
+const VI={week:'M3 6h9M6 11h12M4 16h8',month:'M4 5h14v13H4zM4 9h14M8 3v4M14 3v4',ideas:'M8 16h6M9 19h4M11 3a5.500 5.500 0 013 10v2H8v-2a5.500 5.500 0 013-10z',pipeline:'M4 4h4v14H4zM10 4h4v9h-4zM16 4h3v6h-3z',analytics:'M5 18v-6M11 18V5M17 18v-9',strategy:'M11 3a8 8 0 108 8M11 7a4 4 0 104 4M11 11l7-7',channels:'M3 7h12v10H3zM7 7V4h12v10h-4',more:'M5 11h.01M11 11h.01M17 11h.01'};
+const ic=k=>`<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="${k==='more'?3:1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${VI[k]}"/></svg>`;
+let look='auto';try{look=localStorage.getItem('cp-look')||'auto'}catch{}
+const lookSeg=()=>`<div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="look" data-v="${k}" aria-pressed="${k===look}">${n}</button>`).join('')}</div>`;
+const COL=['#ffb38a','#ffd24d','#8fdccb','#ff9aa8','#f3a6e0','#9fc2ff','#cbcdc6','#c7adff'];
+const LANG=['Telugu-English mix','Telugu','English'];
+/* drawn covers */
+const R={
+ git:['#2f6bff','#ffe45c','#1b3a94','<circle cx="62" cy="62" r="13"/><circle cx="62" cy="128" r="13"/><circle cx="108" cy="92" r="13"/><path d="M62 62v66M62 100q44 0 46-8" fill="none" stroke="#ffe45c" stroke-width="9"/>'],
+ sql:['#ffb11b','#7a1f0a','#d97a00','<ellipse cx="82" cy="112" rx="56" ry="13"/><path d="M28 112q6 48 54 48t54-48z"/><path d="M58 84q-12-14 0-28M84 80q-12-16 0-32M110 84q-12-14 0-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'],
+ fde:['#0f8f6f','#d9ffe9','#075440','<rect x="26" y="62" width="112" height="74" rx="8"/><path d="M12 140h140l-10 13H22z"/><path d="M58 84l-16 15 16 15M104 84l16 15-16 15" fill="none" stroke="#0f8f6f" stroke-width="8"/>'],
+ cv:['#e8452c','#fff','#96220f','<path d="M38 36h66l24 24v96H38z"/><path d="M54 78h56M54 98h56M54 118h34" stroke="#e8452c" stroke-width="8"/>'],
+ sun:['#ff7fa8','#fff3b8','#c93d6e','<circle cx="82" cy="98" r="34"/><path d="M82 40v14M82 142v14M24 98h14M126 98h14M41 57l10 10M113 129l10 10M123 57l-10 10M51 129l-10 10" stroke="#fff3b8" stroke-width="9" stroke-linecap="round"/>'],
+ upi:['#5b34c9','#8ef0c0','#321a80','<rect x="48" y="30" width="72" height="132" rx="13"/><path d="M66 98l14 15 24-30" fill="none" stroke="#321a80" stroke-width="11"/>'],
+ py:['#12222e','#54d6ff','#0a5d7c','<rect x="24" y="48" width="118" height="94" rx="10"/><path d="M42 76l18 16-18 16M72 112h34" fill="none" stroke="#12222e" stroke-width="9"/>']};
+const art=k=>{const[b,f,d,o]=R[k];return`<svg class="th" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="${b}"/><circle cx="232" cy="120" r="104" fill="${d}"/><g fill="${f}">${o}</g><path d="M160 214q2-62 46-68h48q44 6 48 68z" fill="#26282e"/><path d="M216 132h28v22q-14 13-28 0z" fill="#a8683f"/><ellipse cx="230" cy="106" rx="29" ry="36" fill="#c98556"/><path d="M200 104q-8-46 30-46t32 44q-6-20-18-24-24 8-38 2-4 8-6 24z" fill="#17120f"/><path d="M206 116q4 30 24 30t24-30q-6 14-24 13-18 1-24-13z" fill="#17120f"/><circle cx="219" cy="106" r="2.800"/><circle cx="241" cy="106" r="2.800"/><path d="M212 146l18 20 18-20 10 4-28 34-28-34z" fill="#383b43"/></svg>`};
+const coverOf=it=>{if(R[it.cover])return it.cover;const k=Object.keys(R);let h=0;for(const c of it.title||'')h=(h*31+c.codePointAt(0))>>>0;return k[h%k.length]};
+// dates are local YYYY-MM-DD strings
+const p2=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date()), monday=s=>plus(s,-((dt(s).getDay()+6)%7));
+const fmt=(s,o={weekday:'short',day:'numeric',month:'short'})=>dt(s).toLocaleDateString('en-IN',o);
+const clock=t=>{if(!t)return'';const[h,m]=t.split(':');return(h%12||12)+(m==='00'?'':':'+m)+(h<12?' am':' pm')};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+
+let db=null,sample=null,downloads=null,chans=[],items=new Map(),live={c:false,i:false,s:false},strat={},hasStrat=false,sugs=[],sgBusy=false,sgErr='',review='',rvBusy=false,memo={},gone='';
+let ui={bc:'',view:'week',ws:'all',ch:'',q:'',wk:monday(plus(today(),1)),mo:today().slice(0,8)+'01',day:today()};
+let ed=null, ai={ch:'',lang:LANG[0],topic:'',out:[],busy:false,err:''}, dragging=null, pend=false, down=false, undo=null, tt;
+try{const s=JSON.parse(localStorage.getItem('cp-ui')||'{}');if(s.ws in{all:1,pro:1,per:1})ui.ws=s.ws;if(LANG.includes(s.lang))ai.lang=s.lang}catch{}
+const remember=()=>{try{localStorage.setItem('cp-ui',JSON.stringify({ws:ui.ws,lang:ai.lang}))}catch{}};
+
+const chan=id=>chans.find(c=>c.id===id), P=c=>PF[c?.platform]||PF.yt;
+const col=c=>/^#[0-9a-f]{6}$/i.test(c?.color)?c.color:'#cbcdc6';
+const badge=c=>`<span class="pi ${PF[c?.platform]?c.platform:'yt'}" role="img" aria-label="${P(c).n}" title="${P(c).n}"><svg viewBox="0 0 22 22" aria-hidden="true">${ICO[PF[c?.platform]?c.platform:'yt']}</svg></span>`;
+const shown=()=>chans.filter(c=>!c.off&&(ui.ws==='all'||c.ws===ui.ws)&&(!ui.ch||c.id===ui.ch));
+const tg=it=>Object.entries(it.targets||{}).filter(([k,t])=>t&&chan(k)&&!chan(k).off);
+const isDone=it=>{const t=tg(it);return t.length>0&&t.every(([,x])=>x.posted)};
+const hit=it=>!ui.q||[it.title,it.notes,it.tag].join(' ').toLowerCase().includes(ui.q.toLowerCase());
+const vis=it=>{if(!hit(it))return false;const t=tg(it);if(!t.length)return!ui.ch&&(ui.ws==='all'||!it.ws||it.ws===ui.ws);const s=new Set(shown().map(c=>c.id));return t.some(([k])=>s.has(k))};
+const every=()=>[...items.values()].flatMap(it=>tg(it).filter(([,t])=>okDate(t.date)).map(([k,t])=>({it,k,t,c:chan(k)})));
+const posts=()=>{const s=new Set(shown().map(c=>c.id));return every().filter(p=>s.has(p.k)&&hit(p.it)).sort((a,b)=>(a.t.date+(a.t.time||'99')).localeCompare(b.t.date+(b.t.time||'99')))};
+const canWrite=()=>db&&live.c&&live.i&&live.s&&!gone;
+/* best times: starting weights shaped by published studies, replaced step by step by this channel's own results */
+const HR=[8,10,12,14,16,18,20],hhmm=h=>p2(h)+':00',DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],dow=s=>(dt(s).getDay()+6)%7;
+const BASE={yt:[.25,.35,.55,.55,.85,.95,.7],ig:[.4,.5,.65,.5,.6,.9,.95],fb:[.6,.7,.8,.7,.68,.65,.6],x:[.35,.5,.8,.92,.88,.72,.45]};
+const DAYW={yt:[.84,.86,.9,.95,1.05,1.03,.98],ig:[.94,1.03,1.04,1,.92,.93,.92],fb:[.93,1.04,1.05,1,.9,.78,.8],x:[.96,1.04,1.05,1.03,.9,.75,.74]};
+const results=k=>memo['r'+k]??=every().filter(p=>p.k===k&&p.t.posted&&+p.t.views>0);
+function score(k,d,i){const c=chan(k),pf=PF[c?.platform]?c.platform:'yt';let v=BASE[pf][i],w=DAYW[pf][d];const l=results(k).filter(p=>p.t.time);
+ if(l.length){const av=l.reduce((a,p)=>a+ +p.t.views,0)/l.length,ix=a=>a.reduce((x,p)=>x+p.t.views/av,0)/a.length,b=l.filter(p=>Math.max(0,Math.min(6,Math.floor((+p.t.time.slice(0,2)-8)/2)))===i),y=l.filter(p=>dow(p.t.date)===d);
+  if(b.length){const q=b.length/(b.length+4);v=v*(1-q)+Math.min(1,ix(b)/1.6)*q}if(y.length){const q=y.length/(y.length+6);w=w*(1-q)+Math.max(.6,Math.min(1.4,ix(y)))*q}}
+ return Math.min(1,v*w)}
+const bestTimes=(k,n=3)=>memo['b'+k+n]??=DN.map((_,d)=>HR.map((h,i)=>({d,h,s:score(k,d,i)})).sort((a,b)=>b.s-a.s)[0]).sort((a,b)=>b.s-a.s).slice(0,n);
+const bestHour=(k,date)=>hhmm(HR.map((h,i)=>[score(k,dow(date),i),h]).sort((a,b)=>b[0]-a[0])[0][1]);
+const basis=k=>{const n=results(k).filter(p=>p.t.time).length;return n>=8?`Based mostly on your own ${n} posts`:n?`Early estimate, learning from ${n} of your posts`:'Starting estimate from published studies'};
+const nextDay=(d,h)=>{const T=today();for(let i=0;i<8;i++){const x=plus(T,i);if(dow(x)===d&&(i||h>new Date().getHours()))return x}return plus(T,7)};
+// fills open slots from the idea bank, no AI needed
+function fillers(){const T=today(),used=new Set(),ex=[],out=[],ideas=[...items.values()].filter(it=>!isDone(it)&&!tg(it).some(([,t])=>okDate(t.date))&&hit(it)).sort((a,b)=>(b.stage||0)-(a.stage||0)||(a.at||0)-(b.at||0));
+ for(const c of shown()){const n=every().filter(p=>p.k===c.id&&p.t.date>=T&&p.t.date<plus(T,7)).length,g=+c.goal||0;if(g?n>=g:n)continue;
+  const it=ideas.find(i=>!used.has(i.id)&&i.targets?.[c.id])||ideas.find(i=>!used.has(i.id)&&!tg(i).length&&(!i.ws||i.ws===c.ws));if(!it)continue;used.add(it.id);const date=suggest(c.id,it.id,ex,plus(T,1),7);ex.push({k:c.id,d:date});
+  out.push({id:it.id,k:c.id,title:it.title,cover:coverOf(it),date,time:c.time||bestHour(c.id,date),why:g?`From your ideas. ${n} of ${g} planned for the next 7 days.`:'From your ideas. Nothing is planned here for 7 days.'})}
+ return out}
+
+// spreads posts out: avoids same-channel clashes, busy days and weeks already at target
+function suggest(k,not,extra=[],from=plus(today(),1),span=21){
+ const all=every().filter(p=>p.it.id!==not).map(p=>({k:p.k,d:p.t.date})).concat(extra),goal=+chan(k)?.goal||0;let best=null,bs=1e9;
+ for(let i=0;i<span;i++){const d=plus(from,i),w=monday(d),same=all.filter(p=>p.k===k);
+  let s=i*.6+all.filter(p=>p.d===d).length*2;
+  if(same.some(p=>p.d===d))s+=100;if(same.some(p=>p.d===plus(d,-1)||p.d===plus(d,1)))s+=2;
+  s+=(1-score(k,dow(d),HR.indexOf(+bestHour(k,d).slice(0,2))))*3;
+  if(goal&&same.filter(p=>monday(p.d)===w).length>=goal)s+=15;
+  if(s<bs){bs=s;best=d}}
+ return best}
+
+/* saving: one write at a time per document */
+const chain=new Map();let busy=0,bad='';
+function write(path,op,data){
+ if(!canWrite())return Promise.reject({message:gone||'Still connecting. Try again in a moment.'});
+ const run=async()=>{const r=db.doc(path),go=()=>op==='delete'?r.delete():r[op](data);
+  try{await go()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,500+Math.random()*700));await go()}};
+ busy++;stat();
+ const p=(chain.get(path)||Promise.resolve()).catch(()=>{}).then(run);chain.set(path,p);
+ return p.then(x=>{bad='';return x},e=>{bad='Last save failed. '+why(e);throw e}).finally(()=>{busy--;stat()})}
+const why=e=>e?.code==='quota_exceeded'?'Storage is full. Delete some old posts and try again.':e?.code==='invalid_argument'?'You may not have permission to change this plan.':e?.code?'Could not reach storage. Try again.':(e?.message||'Try again.');
+const fail=e=>toast('Not saved. '+why(e));
+const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const strip=({id,...o})=>o;
+function toast(m,label,fn){clearTimeout(tt);undo=fn||null;$('toast').innerHTML=`<span>${esc(m)}</span>`+(label?`<button data-a="undo">${esc(label)}</button>`:'');$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,label?9000:4500)}
+function stat(){$('stat').textContent=gone?'Not connected':!(live.c&&live.i&&live.s)?'Loading your plan…':busy?'Saving…':bad||'All changes saved';$('stat').classList.toggle('err',!!bad&&!busy)}
+function move(id,k,d){const it=items.get(id),t=it?.targets?.[k];if(!t||t.date===d)return;if(t.posted)return toast('This is already posted. Open it to change the date.');
+ const old=t.date||'',set=x=>write('items/'+id,'update',{targets:{[k]:{date:x}}});
+ set(d).then(()=>toast('Moved to '+fmt(d),'Undo',()=>set(old).catch(fail))).catch(fail)}
+
+/* views */
+const chip=(p,c1='')=>`<button class="chip ${p.t.posted?'done':p.t.date<today()?'late':''} ${c1}" style="--c:${col(p.c)}" draggable="${!p.t.posted}" data-a="open" data-i="${esc(p.it.id)}" data-c="${esc(p.k)}" title="${esc(p.c.name+' · '+P(p.c).n+' · '+p.it.title)}" aria-label="${esc([p.it.title,p.c.name,P(p.c).n,p.t.posted?'posted':p.t.date<today()?'overdue':'planned'].join(', '))}">`;
+const V={
+week(){
+ const T=today(),nh=new Date(),days=[...Array(7)].map((_,i)=>plus(ui.wk,i)),ps=posts(),inW=ps.filter(p=>days.includes(p.t.date)),open=ps.filter(p=>!p.t.posted),due=open.filter(p=>p.t.date<=T),up=due[0]||open[0];
+ const row=c=>{const mine=inW.filter(p=>p.k===c.id),g=+c.goal||0,bt=bestTimes(c.id,2);
+  return`<div class="wr"><div class="who">${badge(c)}<span>${esc(c.name)}<small>${g?`${mine.length} of ${g} planned`:mine.length?mine.length+' planned':'Nothing planned'}</small></span></div>`+
+  days.map((d,i)=>{const l=mine.filter(p=>p.t.date===d),b=d>=T&&bt.find(x=>x.d===i);return`<div class="cell ${d===T?'now':''}" data-d="${d}">`+(d===T?`<i class="nl" style="left:${(nh.getHours()+nh.getMinutes()/60)/24*100}%"></i>`:'')+l.map(p=>chip(p)+`<span class="cv">${art(coverOf(p.it))}</span><span class="tx"><span class="full">${esc(p.it.title)}</span><small>${esc(clock(p.t.time)||p.t.format)}</small></span></button>`).join('')+
+   (l.length?'':`<button class="add ${b?'tip':''}" data-a="new" data-c="${esc(c.id)}" data-d="${d}" ${b?`data-t="${hhmm(b.h)}"`:''} aria-label="Plan ${esc(c.name)} ${P(c).n} on ${fmt(d)}${b?', best time '+clock(hhmm(b.h)):''}">${b?clock(hhmm(b.h)):'+'}</button>`)+'</div>'}).join('')+'</div>'};
+ const sh=shown(),sg=[...sugs.filter(x=>sh.some(c=>c.id===x.k)),...fillers()].slice(0,8);
+ return`<div class="view"><div class="mon">${up?`<div class="fr">${art(coverOf(up.it))}</div><div><span class="${up.t.date<T?'err':'soft'}">${up.t.date<T?'Overdue since '+fmt(up.t.date):up.t.date===T?'Today'+(up.t.time?', '+clock(up.t.time):''):'Up next, '+fmt(up.t.date)+(up.t.time?', '+clock(up.t.time):'')}</span><h2>${esc(up.it.title)}</h2><div class="row" style="flex-wrap:nowrap">${badge(up.c)}<span>${esc(up.c.name)}, ${esc(up.t.format)}</span></div><p class="soft" style="margin:10px 0 14px">${STAGES[up.it.stage||0]} stage. ${up.t.caption?'Caption ready.':'Caption pending.'}${due.length>1?` <b class="err">${due.length-1} more waiting to be posted.</b>`:''}</p><div class="row"><button class="go" data-a="post" data-i="${esc(up.it.id)}" data-c="${esc(up.k)}">Post now</button><button data-a="open" data-i="${esc(up.it.id)}" data-c="${esc(up.k)}">Edit</button></div></div>`:`<div class="fr" style="opacity:.55">${art('py')}</div><div><h2>Nothing in the queue</h2><p class="soft" style="margin-bottom:14px">Plan a post, or click any blue slot below. Those are the best times for each channel.</p><button class="go" data-a="new">New Post</button></div>`}</div>
+ <div class="bin"><div class="head"><h2>Suggested posts</h2>${sample?`<button data-a="sugg" ${sgBusy?'disabled':''}>${sgBusy?'Thinking…':'Ask Claude'}</button>`:''}</div>${sgErr?`<p class="err">${esc(sgErr)}</p>`:''}${sg.map(x=>`<div class="sug"><div class="cvs">${art(R[x.cover]?x.cover:'git')}</div><div><b>${esc(x.title)}</b><div class="soft">${P(chan(x.k)).b} ${esc(chan(x.k).name)}, ${fmt(x.date)} ${clock(x.time)}</div><div class="soft">${esc(x.why)}</div></div><div class="row" style="gap:4px;flex-direction:column"><button data-a="addsug" data-n="${esc(x.id||x.u)}">Add</button>${x.u?`<button class="txt" data-a="nosug" data-n="${esc(x.u)}">Skip</button>`:''}</div></div>`).join('')||`<p class="soft">${sample?'Ask Claude for posts that fit your open slots, or save':'Save'} some ideas and they will be matched to open slots here.</p>`}</div></div>
+ <section><div class="head"><h2>${fmt(days[0],{day:'numeric',month:'short'})} to ${fmt(days[6],{day:'numeric',month:'short'})}</h2><button data-a="copyweek">Copy week</button><button data-a="wk" data-n="-7" aria-label="Previous week">‹</button><button data-a="wk" data-n="0">Today</button><button data-a="wk" data-n="7" aria-label="Next week">›</button></div>
+ <div class="week"><div class="wr days"><div></div>${days.map(d=>`<div class="${d===T?'now':''}">${fmt(d,{weekday:'short'})}<b>${dt(d).getDate()}</b></div>`).join('')}</div>${Object.keys(WS).map(w=>{const r=sh.filter(c=>c.ws===w);return r.length?`<div class="grp">${WS[w]}</div>`+r.map(row).join(''):''}).join('')}</div>
+ <p class="soft" style="margin-top:10px">Blue slots are each channel’s two strongest times. They start from published studies and shift towards your own results as you add numbers in Analytics.</p></section>`},
+month(){
+ const T=today(),s=monday(ui.mo),m=ui.mo.slice(0,7),ps=posts(),last=dt(plus(ui.mo,32).slice(0,8)+'01');last.setDate(0);
+ const n=Math.ceil(((dt(ui.mo).getDay()+6)%7+last.getDate())/7)*7,ds=[...Array(n)].map((_,i)=>plus(s,i)),day=ps.filter(p=>p.t.date===ui.day);
+ return`<section><div class="head"><h2>${fmt(ui.mo,{month:'long',year:'numeric'})}</h2><button data-a="mo" data-n="-1" aria-label="Previous month">‹</button><button data-a="mo" data-n="0">Today</button><button data-a="mo" data-n="1" aria-label="Next month">›</button></div>
+ <div class="month">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b>${d}</b>`).join('')}${ds.map(d=>{const l=ps.filter(p=>p.t.date===d);return`<div class="md ${d.startsWith(m)?'':'out'} ${d===T?'now':''} ${d===ui.day?'sel':''}" data-a="day" data-d="${d}"><button class="n" data-a="day" data-d="${d}" aria-label="${fmt(d)}, ${l.length} posts">${dt(d).getDate()}</button>${l.slice(0,4).map(p=>chip(p)+`<b>${P(p.c).b}</b> <span>${esc(p.it.title)}</span></button>`).join('')}${l.length>4?`<span class="soft more">+${l.length-4} more</span>`:''}</div>`}).join('')}</div></section>
+ <section><div class="head"><h2>${fmt(ui.day,{weekday:'long',day:'numeric',month:'long'})}</h2><button data-a="new" data-d="${ui.day}">Add post</button></div>${day.length?`<div class="due">${day.map(p=>`<div>${badge(p.c)}<div><b>${esc(p.it.title)}</b><div class="soft">${esc([p.c.name,p.t.format,clock(p.t.time),p.t.posted?'posted':''].filter(Boolean).join(' · '))}</div></div><div class="row acts"><button data-a="open" data-i="${esc(p.it.id)}" data-c="${esc(p.k)}">Edit</button>${p.t.posted?'':`<button class="go" data-a="post" data-i="${esc(p.it.id)}" data-c="${esc(p.k)}">Post</button>`}</div></div>`).join('')}</div>`:'<p class="soft">Nothing planned for this day.</p>'}</section>`},
+analytics(){
+ const T=today(),ps=posts().filter(p=>p.t.posted),got=ps.filter(p=>+p.t.views>0),from=plus(T,-27),prev=plus(T,-55),sum=(l,f='views')=>l.reduce((a,p)=>a+(+p.t[f]||0),0),A=got.filter(p=>p.t.date>=from&&p.t.date<=T),B=got.filter(p=>p.t.date>=prev&&p.t.date<from),va=sum(A),vb=sum(B),eng=l=>sum(l)?(sum(l,'likes')+sum(l,'comments')+sum(l,'saves'))/sum(l)*100:0,K=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':n.toLocaleString('en-IN');
+ const miss=ps.filter(p=>!(+p.t.views>0)).sort((a,b)=>b.t.date.localeCompare(a.t.date)),line=p=>`<div class="sug"><div class="cvs">${art(coverOf(p.it))}</div><div><b>${esc(p.it.title)}</b><div class="soft">${P(p.c).b} ${esc(p.c.name)}, ${fmt(p.t.date)}${+p.t.views>0?`, ${K(+p.t.views)} views, ${eng([p]).toFixed(1)}% engagement`:''}</div></div><button data-a="stats" data-i="${esc(p.it.id)}" data-c="${esc(p.k)}">${+p.t.views>0?'Update':'Add numbers'}</button></div>`;
+ const wks=[...Array(8)].map((_,i)=>plus(monday(T),(i-7)*7)),wv=wks.map(w=>['per','pro'].map(k=>sum(got.filter(p=>monday(p.t.date)===w&&p.c.ws===k)))),mx=Math.max(1,...wv.map(x=>x[0]+x[1])),cs=shown();if(!cs.some(c=>c.id===ui.bc))ui.bc=cs[0]?.id||'';
+ const by=f=>Object.entries(got.reduce((o,p)=>((o[f(p)]??=[]).push(p),o),{})),fm=by(p=>p.t.format).map(([n,l])=>[n,eng(l),l.length]).sort((a,b)=>b[1]-a[1]),fx=Math.max(.1,...fm.map(f=>f[1])),cv=cs.map(c=>[c,sum(A.filter(p=>p.k===c.id)),A.filter(p=>p.k===c.id).length]).sort((a,b)=>b[1]-a[1]),cx=Math.max(1,...cv.map(c=>c[1])),top=[...got].sort((a,b)=>b.t.views-a.t.views).slice(0,5);
+ return`<div class="kpi"><div><span class="soft">Views, last 28 days</span><b>${K(va)}</b><span class="soft">${vb?`${va>=vb?'▲':'▼'} ${Math.abs((va/vb-1)*100).toFixed(0)}% on the 28 days before`:'No earlier numbers yet'}</span></div><div><span class="soft">Posts published</span><b>${ps.filter(p=>p.t.date>=from&&p.t.date<=T).length}</b><span class="soft">last 28 days</span></div><div><span class="soft">Engagement rate</span><b>${A.length?eng(A).toFixed(1)+'%':'None yet'}</b><span class="soft">likes, comments and saves per view</span></div><div><span class="soft">Waiting for numbers</span><b>${miss.length}</b><span class="soft">posted, no results added</span></div></div>
+ ${miss.length?`<div class="box" style="margin-bottom:16px"><h2 style="margin-bottom:10px">Add results</h2>${miss.slice(0,5).map(line).join('')}</div>`:''}
+ ${got.length?`<div class="two"><div class="box"><div class="head"><h2>Views by week posted</h2><span class="key" style="--c:var(--pro)">Professional</span><span class="key" style="--c:var(--per)">Personal</span></div><div class="cols">${wks.map((w,i)=>{const[a,b]=wv[i],t=a+b;return`<div title="Week of ${fmt(w)}: professional ${b.toLocaleString('en-IN')}, personal ${a.toLocaleString('en-IN')}"><span>${t&&(t===mx||i===7)?`<em>${K(t)}</em>`:''}${a?`<i style="height:${a/mx*80}%;background:var(--per)"></i>`:''}${b?`<i style="height:${b/mx*80}%;background:var(--pro)"></i>`:''}</span>${fmt(w,{day:'numeric',month:'short'})}</div>`}).join('')}</div></div>
+ <div class="box"><h2>Engagement by format</h2>${fm.map(f=>`<div class="br" title="${f[2]} posts"><span>${esc(f[0])}</span><div class="mt"><i style="width:${f[1]/fx*100}%"></i></div><span>${f[1].toFixed(1)}%</span></div>`).join('')}</div></div>
+ <div class="two"><div class="box"><h2 style="margin-bottom:10px">Top posts</h2>${top.map(line).join('')}</div><div class="box"><h2>Views by channel, last 28 days</h2>${cv.map(([c,v,n])=>`<div class="br" title="${n} posts with numbers"><span class="row" style="flex-wrap:nowrap;gap:8px">${badge(c)}<span>${esc(c.name)}</span></span><div class="mt" style="--c:var(--${c.ws==='per'?'per':'pro'})"><i style="width:${v/cx*100}%"></i></div><span>${K(v)}</span></div>`).join('')}</div></div>`:`<div class="empty" style="margin-bottom:16px"><h3>No results yet</h3><p class="soft">Mark a post as posted, then add its views and likes here. Charts and best times build up from those numbers.</p></div>`}
+ <div class="two"><div class="box"><div class="head"><h2>Best times</h2><select id="bc" aria-label="Channel" style="width:auto">${opts(cs,ui.bc)}</select></div><p class="soft">${ui.bc?basis(ui.bc):''}. A stronger blue means a stronger time.</p>${ui.bc?`<div class="heat"><span></span>${DN.map(d=>`<span>${d}</span>`).join('')}${HR.map((h,i)=>`<span>${clock(hhmm(h))}</span>`+DN.map((d,j)=>{const v=score(ui.bc,j,i);return`<i style="--h:${Math.round(v*v*95)}" title="${d} ${clock(hhmm(h))}"></i>`}).join('')).join('')}</div><p style="margin-top:12px">Strongest: ${bestTimes(ui.bc).map(b=>DN[b.d]+' '+clock(hhmm(b.h))).join(', ')}</p>`:''}</div>
+ <div class="box"><div class="head"><h2>Weekly review</h2>${sample?`<button data-a="review" ${rvBusy?'disabled':''}>${rvBusy?'Reading…':'Review with Claude'}</button>`:''}</div><p style="white-space:pre-line;overflow-wrap:anywhere">${review?esc(review):'<span class="soft">Claude reads your posts and numbers, then says what worked and what to change next week.</span>'}</p></div></div>`},
+strategy(){
+ const M=today().slice(0,7),T=today(),mine=[...items.values()].filter(it=>vis(it)&&tg(it).some(([,t])=>(t.date||'').startsWith(M))),pl=Object.entries(strat.p||{}).filter(([,x])=>x),cp=Object.entries(strat.c||{}).filter(([,x])=>x).sort((a,b)=>a[1].to.localeCompare(b[1].to)),tot=mine.filter(i=>pl.some(([,x])=>x.n===i.tag)).length,un=mine.length-tot,wk=monday(T);
+ const share=n=>tot?Math.round(mine.filter(i=>i.tag===n).length/tot*100):0,low=pl.map(([,x])=>[x.n,(+x.p||0)-share(x.n)]).sort((a,b)=>b[1]-a[1])[0];
+ const FX=[['01-01','New Year’s Day'],['01-26','Republic Day'],['03-08','Women’s Day'],['05-01','May Day'],['06-02','Telangana Formation Day'],['08-15','Independence Day'],['09-05','Teachers’ Day'],['10-02','Gandhi Jayanti'],['11-01','Andhra Pradesh Formation Day'],['12-25','Christmas']],Y=+T.slice(0,4),kd=[Y,Y+1].flatMap(y=>FX.map(f=>[y+'-'+f[0],f[1]])).filter(f=>f[0]>=T).slice(0,5);
+ return`<div class="two"><div class="box"><div class="head"><h2>Topic mix, ${fmt(T,{month:'long'})}</h2><button data-a="pillar">Add topic</button></div>${pl.length?`<p class="soft">The upright line marks your target.</p>${pl.map(([id,x])=>`<div class="br"><button class="txt" style="text-align:left" data-a="pillar" data-n="${esc(id)}">${esc(x.n)}</button><div class="mt"><i style="width:${share(x.n)}%"></i><u style="left:${Math.min(100,+x.p||0)}%"></u></div><span>${share(x.n)}% of ${+x.p||0}%</span></div>`).join('')}<p class="soft" style="margin-top:10px">${tot&&low?.[1]>4?`${esc(low[0])} is ${low[1]} points under target. `:''}${un?`${un} ${un===1?'post has':'posts have'} no topic from this list.`:''}</p>`:'<p class="soft">Add the topics you want to be known for, with a target share for each. Then tag posts and see the balance here.</p>'}</div>
+ <div class="box"><h2>Goals this week</h2>${shown().map(c=>{const n=every().filter(p=>p.k===c.id&&monday(p.t.date)===wk).length,g=+c.goal||0;return`<div class="br"><span class="row" style="flex-wrap:nowrap;gap:8px">${badge(c)}<span>${esc(c.name)}</span></span>${g?`<div class="mt" style="--c:var(--${c.ws==='per'?'per':'pro'})"><i style="width:${Math.min(100,n/g*100)}%"></i></div><span>${n} of ${g}</span>`:`<span class="soft">${n} planned</span><button class="bt" data-a="chan" data-c="${esc(c.id)}">Set goal</button>`}</div>`}).join('')}</div></div>
+ <div class="two"><div class="box"><div class="head"><h2>Campaigns</h2><button data-a="camp">Add campaign</button></div>${cp.map(([id,x])=>{const n=[...items.values()].filter(i=>i.camp===id).length,g=+x.goal||0;return`<div class="br"><button class="txt" style="text-align:left" data-a="camp" data-n="${esc(id)}">${esc(x.n)}</button><div><div class="mt"><i style="width:${g?Math.min(100,n/g*100):0}%"></i></div><span class="soft">${okDate(x.from)&&okDate(x.to)?fmt(x.from,{day:'numeric',month:'short'})+' to '+fmt(x.to,{day:'numeric',month:'short'}):''}${okDate(x.to)&&x.to<T?', ended':''}</span></div><span>${n}${g?' of '+g:''} posts</span></div>`}).join('')||'<p class="soft">Group posts for a launch, a course batch or a series, and track how many are planned.</p>'}</div>
+ <div class="box"><h2>Dates to plan for</h2>${kd.map(f=>`<div class="br"><span>${f[1]}</span><span class="soft">${fmt(f[0])}</span><button class="bt" data-a="new" data-d="${f[0]}" data-h="${esc(f[1])}">Plan</button></div>`).join('')}</div></div>`},
+ideas(){
+ const l=ideaList().sort((a,b)=>(b.at||0)-(a.at||0)),cs=chans.filter(c=>!c.off&&(ui.ws==='all'||c.ws===ui.ws));
+ if(!cs.some(c=>c.id===ai.ch))ai.ch=(chan(ui.ch)&&ui.ch)||cs[0]?.id||'';
+ return(sample&&cs.length?`<section><div class="head"><h2>Ask Claude for ideas</h2></div><form class="ask" id="ask"><label>Channel<select id="aic">${opts(cs)}</select></label><label>Language<select id="ail">${LANG.map(x=>`<option ${x===ai.lang?'selected':''}>${x}</option>`).join('')}</select></label><label class="w">Topic, optional<input id="ait" value="${esc(ai.topic)}" placeholder="For example, Python interview questions" maxlength="200"></label><button class="go" ${ai.busy?'disabled':''}>${ai.busy?'Thinking…':'Get ideas'}</button></form>${ai.err?`<p class="err">${esc(ai.err)}</p>`:''}
+ ${ai.out.length?`<div class="ideas">${ai.out.map((o,i)=>`<article class="idea"><h3>${esc(o.title)}</h3><p>${esc(o.hook)}</p><span class="soft">${esc(o.format)}</span><div class="row"><button data-a="keep" data-n="${i}">Save idea</button><button class="txt" data-a="drop" data-n="${i}">Dismiss</button></div></article>`).join('')}</div>`:''}</section>`:'')+
+ `<section><div class="head"><h2>Idea bank</h2><span class="soft">${l.length} waiting for a date</span></div>${l.length?`<div class="ideas">${l.map(it=>`<article class="idea"><div class="cvs" style="aspect-ratio:16/7">${art(coverOf(it))}</div><h3>${esc(it.title)}</h3>${it.notes?`<p class="soft">${esc(it.notes)}</p>`:''}<div class="row">${tg(it).map(([k])=>badge(chan(k))).join('')}<span class="soft">${esc([STAGES[it.stage||0],it.tag].filter(Boolean).join(' · '))}</span></div><div class="row" style="margin-top:auto"><button class="go" data-a="open" data-i="${esc(it.id)}">Plan it</button><button class="txt" data-a="del" data-i="${esc(it.id)}">Delete</button></div></article>`).join('')}</div>`:`<div class="empty"><h3>${ui.q||ui.ch?'No ideas match':'No ideas waiting'}</h3><p class="soft">${ui.q||ui.ch?'Clear the search or channel filter to see more.':'Type one in the box at the top. Give it channels and dates later.'}</p></div>`}</section>`},
+pipeline(){
+ const l=[...items.values()].filter(vis),nx=it=>tg(it).filter(([,t])=>!t.posted&&okDate(t.date)).map(([,t])=>t.date).sort()[0]||'';
+ const card=(it,done)=>`<article class="idea" ${done?'':`draggable="true"`} data-i="${esc(it.id)}"><div class="cvs" style="aspect-ratio:16/8">${art(coverOf(it))}</div><button class="t" data-a="open" data-i="${esc(it.id)}">${esc(it.title)}</button><div class="row" style="gap:4px">${tg(it).map(([k])=>badge(chan(k))).join('')}</div>${done?'':`<span class="soft ${nx(it)&&nx(it)<today()?'err':''}">${nx(it)?'Next post '+fmt(nx(it)):'No date yet'}</span><select data-stage="${esc(it.id)}" id="st-${esc(it.id)}" aria-label="Stage of ${esc(it.title)}">${STAGES.map((s,i)=>`<option value="${i}" ${i===(it.stage||0)?'selected':''}>${s}</option>`).join('')}</select>`}</article>`;
+ const done=l.filter(isDone).sort((a,b)=>(b.at||0)-(a.at||0));
+ return`<section><div class="head"><h2>Where each piece stands</h2><span class="soft">Drag a card, or use its menu, to change the stage</span></div><div class="pipe">${STAGES.map((s,i)=>{const c=l.filter(it=>!isDone(it)&&(it.stage||0)===i).sort((a,b)=>(nx(a)||'9').localeCompare(nx(b)||'9'));return`<div class="pc" data-s="${i}"><h3>${s} <span class="soft">${c.length}</span></h3>${c.map(it=>card(it)).join('')}</div>`}).join('')}<div class="pc"><h3>Posted <span class="soft">${done.length}</span></h3>${done.slice(0,30).map(it=>card(it,1)).join('')||'<p class="soft">Fills in when every channel of a post is marked posted.</p>'}</div></div></section>`},
+channels(){
+ const M=today().slice(0,7),all=every(),line=c=>`<div class="ch">${badge(c)}<div><b>${esc(c.name)}</b><div class="soft">${esc([P(c).n,+c.goal?c.goal+' a week':'no weekly goal',all.filter(p=>p.k===c.id&&p.t.posted&&p.t.date.startsWith(M)).length+' posted this month'].join(' · '))}</div></div><button data-a="${c.off?'unhide':'chan'}" data-c="${esc(c.id)}">${c.off?'Show again':'Edit'}</button></div>`;
+ const off=chans.filter(c=>c.off);
+ return`<section><div class="head"><h2>${chans.filter(c=>!c.off).length} channels</h2>${downloads?'<button data-a="csv">Download plan as CSV</button>':''}<button class="go" data-a="chan">Add channel</button></div>${Object.keys(WS).filter(w=>ui.ws==='all'||ui.ws===w).map(w=>`<h3 class="sh3">${WS[w]}</h3><div class="lst">${chans.filter(c=>c.ws===w&&!c.off).map(line).join('')||'<p class="soft">No channels here yet.</p>'}</div>`).join('')}${off.length?`<h3 class="sh3">Hidden</h3><div class="lst">${off.map(line).join('')}</div>`:''}</section>`},
+more(){return`<section class="more"><div class="lst">${['pipeline','strategy','channels'].map(k=>`<button data-a="view" data-v="${k}">${ic(k)}${VIEWS[k]}</button>`).join('')}</div><h3 class="sh3">Appearance</h3><div class="look">${lookSeg()}</div><p class="soft" style="margin:8px 0 0 18px">Auto follows your phone or computer setting.</p></section>`}
+};
+const opts=(cs,sel=ai.ch)=>cs.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.name)} (${P(c).n})</option>`).join('');
+const typing=()=>main.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+function flush(){if(pend&&!down&&!dragging&&!typing())render()}
+const ideaList=()=>[...items.values()].filter(it=>vis(it)&&!isDone(it)&&!tg(it).some(([,t])=>okDate(t.date)));
+function bar(){const n=ideaList().length,vb=(k,l,x='')=>`<button data-a="view" data-v="${k}" ${k===ui.view?'aria-current="page"':''}>${ic(k)}${l}${x}</button>`;
+ $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='more').map(([k,l])=>vb(k,l,k==='ideas'&&n?`<span class="n">${n}</span>`:'')).join('');
+ $('tabs').innerHTML=['week','month','ideas','analytics','more'].map(k=>k==='more'&&['pipeline','strategy','channels'].includes(ui.view)?vb(k,'More').replace('<button','<button aria-current="page"'):vb(k,VIEWS[k])).join('');
+ const cs=chans.filter(c=>!c.off&&(ui.ws==='all'||c.ws===ui.ws));
+ $('chs').innerHTML=Object.keys(WS).map(w=>{const l=cs.filter(c=>c.ws===w);return l.length?`<h3>${WS[w]}</h3>`+l.map(c=>`<button data-a="only" data-c="${esc(c.id)}" aria-pressed="${ui.ch===c.id}" title="Show only this channel">${badge(c)}<span>${esc(c.name)}</span></button>`).join(''):''}).join('');
+ document.querySelector('#side .look').innerHTML=lookSeg();$('ttl').textContent=VIEWS[ui.view];$('cap').hidden=ui.view==='more';
+ $('ws').innerHTML=[['all','All'],['pro','Work'],['per','Personal']].map(([k,l])=>`<button data-a="ws" data-v="${k}" aria-pressed="${k===ui.ws}">${l}</button>`).join('');
+ $('fc').innerHTML='<option value="">Every channel</option>'+opts(cs,ui.ch)}
+function render(soft){memo={};
+ if(soft&&(typing()||dragging||down)){pend=true;return}pend=false;
+ if(ui.ch&&(!chan(ui.ch)||chan(ui.ch).off||(ui.ws!=='all'&&chan(ui.ch).ws!==ui.ws)))ui.ch='';
+ bar();stat();$('msg').innerHTML=gone?`<p class="note">${esc(gone)}</p>`:'';
+ const f=document.activeElement?.id,x=main.querySelector('.pipe')?.scrollLeft;
+ main.innerHTML=chans.length?V[ui.view]():live.c?'<div class="empty"><h3>Add your first channel</h3><p class="soft">Each channel gets its own row in the weekly grid.</p><br><button class="go" data-a="chan">Add channel</button></div>':gone?'':'<p class="soft">Loading your plan…</p>';
+ if(x)main.querySelector('.pipe').scrollLeft=x;if(f&&main.contains($(f)))$(f).focus()}
+
+/* dialogs. ed = {kind:'item'|'post'|'chan', id, d:draft, base} */
+const dirty=()=>ed&&JSON.stringify(ed.d)!==ed.base;
+function openDlg(e){ed=e;ed.base??=JSON.stringify(ed.d);drawDlg();if(!dlg.open)dlg.showModal();if(e.c)setTimeout(()=>$('tg-'+e.c)?.scrollIntoView({block:'start'}),0)}
+function closeDlg(force){if(!ed)return;if(!force&&dirty()&&!ed.ask){ed.ask=true;ed.err='';drawDlg();return}ed=null;dlg.close()}
+const fld=(k,v,x='')=>`id="f-${k}" data-f="${k}" value="${esc(v)}" ${x}`;
+const sel=(k,v,o)=>`<select id="f-${k}" data-f="${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+const foot=(l,x='')=>({l,x});
+const D={
+item(){const d=ed.d,on=chans.filter(c=>d.targets[c.id]),clash=c=>every().find(p=>p.it.id!==ed.id&&p.k===c.id&&p.t.date===d.targets[c.id].date);
+ return[ed.id?'Edit post':'New post',`<label>Title or idea<input ${fld('title',d.title,'maxlength="300" placeholder="What is this post about?"')}></label>
+ <label>Notes or script<textarea id="f-notes" data-f="notes" placeholder="Hook, points, links, script">${esc(d.notes)}</textarea></label>
+ <label>Video or image file name<input ${fld('file',d.file,'maxlength="200" autocomplete="off" placeholder="Optional, for example morning-routine.mp4"')}></label>
+ <div class="g2"><label>Stage${sel('stage',d.stage,STAGES.map((s,i)=>[i,s]))}</label><label>Topic<input list="tgs" ${fld('tag',d.tag,'maxlength="60" placeholder="Optional"')}><datalist id="tgs">${Object.values(strat.p||{}).filter(Boolean).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist></label>${Object.values(strat.c||{}).some(Boolean)?`<label>Campaign${sel('camp',d.camp,[['','None'],...Object.entries(strat.c).filter(([,x])=>x).map(([k,x])=>[k,x.n])])}</label>`:''}</div>
+ <div><h3>Cover</h3><div class="pick cvp">${Object.keys(R).map(k=>`<button type="button" id="cv-${k}" data-a="cover" data-n="${k}" aria-label="Cover ${k}" aria-pressed="${coverOf(d)===k}">${art(k)}</button>`).join('')}</div></div>
+ <div><h3>Where will it go?</h3>${Object.keys(WS).map(w=>{const l=chans.filter(c=>c.ws===w&&!c.off);return l.length?`<div class="soft" style="margin-top:8px">${WS[w]}</div><div class="grpd">${l.map(c=>`<button type="button" role="switch" id="pk-${esc(c.id)}" data-a="pick" data-c="${esc(c.id)}" aria-checked="${!!d.targets[c.id]}">${badge(c)}${esc(c.name)}<span class="sw"></span></button>`).join('')}</div>`:''}).join('')}
+ ${on.length?`<div class="row"><button type="button" data-a="auto">Suggest dates</button>${on.length>1?'<button type="button" data-a="same">Use first date for all</button>':''}${sample?`<button type="button" data-a="write" ${ed.ai?'disabled':''}>${ed.ai?'Writing…':'Write captions with Claude'}</button><select id="edl" aria-label="Caption language" style="width:auto">${LANG.map(x=>`<option ${x===ai.lang?'selected':''}>${x}</option>`).join('')}</select>`:''}</div>`:'<p class="soft">Pick one or more. Each channel keeps its own date and caption. Leave this empty to save it as an idea.</p>'}</div>
+ ${on.map(c=>{const t=d.targets[c.id],k=c.id,x=t.date&&clash(c),pr=ed.prop?.[k];return`<div class="tg" id="tg-${esc(k)}" style="--c:${col(c)}"><h3>${badge(c)}${esc(c.name)}</h3><div><div class="t3"><label>Date<input type="date" ${fld('t.'+k+'.date',t.date)}></label><label>Time<input type="time" ${fld('t.'+k+'.time',t.time)}></label><label>Format${sel('t.'+k+'.format',t.format,P(c).f.map(f=>[f,f]))}</label></div>${t.posted?`<div class="g2">${[['views','Views'],['likes','Likes'],['comments','Comments'],['saves','Saves or shares']].map(([f,n])=>`<label>${n}<input type="number" min="0" ${fld('t.'+k+'.'+f,t[f]??'')}></label>`).join('')}</div>`:`<div><span class="soft">Best times. ${basis(k)}.</span><div class="row" style="margin-top:5px;gap:6px">${bestTimes(k).map((b,i)=>`<button type="button" class="bt" id="b-${esc(k)}-${i}" data-a="usebest" data-c="${esc(k)}" data-d="${b.d}" data-h="${b.h}" aria-pressed="${okDate(t.date)&&dow(t.date)===b.d&&t.time===hhmm(b.h)}">${DN[b.d]} ${clock(hhmm(b.h))}</button>`).join('')}</div></div>`}${x?`<p class="err">This channel already has “${esc(x.it.title)}” on that day.</p>`:''}<label>${P(c).cap}<textarea id="f-t.${esc(k)}.caption" data-f="t.${esc(k)}.caption">${esc(t.caption)}</textarea></label>${pr?`<div class="prop">${esc(pr)}</div><div class="row"><button type="button" data-a="useprop" data-c="${esc(k)}">Use this caption</button><button type="button" class="txt" data-a="noprop" data-c="${esc(k)}">Dismiss</button></div>`:''}<label class="row" style="font-size:16px">Posted<input type="checkbox" id="f-t.${esc(k)}.posted" data-f="t.${esc(k)}.posted" ${t.posted?'checked':''}></label>${/^https:\/\//.test(t.url||'')?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open the live post</a>`:''}</div></div>`}).join('')}`,
+ foot('Save',ed.id?'<button type="button" class="txt" data-a="del">Delete</button><button type="button" class="txt" data-a="dup">Duplicate</button>':'')]},
+post(){const it=items.get(ed.id),c=chan(ed.k),t=it?.targets?.[ed.k];if(!t||!c)return['Post not found','<p>It was removed on another device.</p>',foot('Close')];
+ return[`Post to ${esc(c.name)}`,`<div class="row">${badge(c)}<b>${esc(it.title)}</b><span class="soft">${esc(t.format)}</span></div>
+ <div><h3>Copy the ${P(c).cap.toLowerCase()}</h3><div class="quote" id="qt" style="margin:8px 0">${esc(t.caption||it.title)}</div><div class="row"><button type="button" data-a="copycap">Copy text</button><span id="cpd" class="soft" role="status">${t.caption?'':'No caption written yet, so this is the title.'}</span></div></div>
+ <div><h3>Upload it on ${P(c).n}</h3><p class="soft" style="margin:4px 0 8px">Check that you are signed in as ${esc(c.name)} first. This planner cannot upload for you.</p><a class="btn" href="${P(c).up}" target="_blank" rel="noopener">Open ${P(c).n}</a></div>
+ <div><h3>Mark it done</h3><div class="g2" style="margin-top:8px"><label>Posted on<input type="date" ${fld('date',ed.d.date)}></label><label>Link to the live post<input type="url" ${fld('url',ed.d.url,'placeholder="Optional, https://"')}></label></div></div>`,foot('Mark posted')]},
+stats(){const it=items.get(ed.id),c=chan(ed.k);if(!it||!c)return['Post not found','',foot('Close')];return['Add results',`<div class="row">${badge(c)}<b>${esc(it.title)}</b></div><p class="soft">Copy these from ${P(c).n}. Update them any time.</p><div class="g2">${[['views','Views'],['likes','Likes'],['comments','Comments'],['saves','Saves or shares']].map(([f,n])=>`<label>${n}<input type="number" min="0" ${fld(f,ed.d[f])}></label>`).join('')}<label>Posted at<input type="time" ${fld('time',ed.d.time)}></label></div>`,foot('Save')]},
+pillar(){return[ed.id?'Edit topic':'Add a topic',`<div class="g2"><label>Topic<input ${fld('n',ed.d.n,'maxlength="60" placeholder="For example, Career"')}></label><label>Target share, %<input type="number" min="0" max="100" ${fld('p',ed.d.p)}></label></div>`,foot('Save',ed.id?'<button type="button" class="txt" data-a="rmstrat">Delete</button>':'')]},
+camp(){return[ed.id?'Edit campaign':'Add a campaign',`<label>Name<input ${fld('n',ed.d.n,'maxlength="80"')}></label><div class="g2"><label>Starts<input type="date" ${fld('from',ed.d.from)}></label><label>Ends<input type="date" ${fld('to',ed.d.to)}></label><label>Number of posts<input type="number" min="0" ${fld('goal',ed.d.goal)}></label></div>`,foot('Save',ed.id?'<button type="button" class="txt" data-a="rmstrat">Delete</button>':'')]},
+chan(){const d=ed.d;return[ed.id?'Edit channel':'Add a channel',`<label>Name<input ${fld('name',d.name,'maxlength="80"')}></label>
+ <div class="g2"><label>Platform${sel('platform',d.platform,Object.entries(PF).map(([k,v])=>[k,v.n]))}</label><label>Workspace${sel('ws',d.ws,Object.entries(WS))}</label><label>Posts per week<input type="number" min="0" max="50" ${fld('goal',d.goal||'','placeholder="No goal"')}></label><label>Usual posting time<input type="time" ${fld('time',d.time)}></label></div>
+ <label>What this channel is about<textarea id="f-about" data-f="about" placeholder="Audience, topics and tone. Claude uses this for ideas and captions.">${esc(d.about)}</textarea></label>
+ <div><h3>Colour</h3><div class="pick">${COL.map((c,i)=>`<button type="button" style="background:${c};width:44px;${c===d.color?'outline:3px solid var(--ink);outline-offset:2px':''}" data-a="color" data-v="${c}" aria-label="Colour ${i+1}" aria-pressed="${c===d.color}"></button>`).join('')}</div></div>`,foot('Save',ed.id?'<button type="button" class="txt" data-a="hide">Hide channel</button>':'')]}
+};
+function drawDlg(){memo={};const f=document.activeElement?.id,s=dlg.querySelector('.db')?.scrollTop||0,[h,b,ft]=D[ed.kind]();
+ dlg.innerHTML=`<form id="dform" novalidate><div class="dh"><button type="button" class="txt" data-a="close">Cancel</button><h2 id="dt">${h}</h2><button class="go" ${ed.busy?'disabled':''}>${ed.busy?'Saving…':ft.l}</button></div>${ed.ask?'<div class="ak row" role="alert"><b class="sp">You have unsaved changes.</b><button type="button" data-a="discard">Discard</button><button type="button" data-a="stay">Keep editing</button></div>':ed.err?`<p class="ak err" role="alert">${esc(ed.err)}</p>`:''}<div class="db">${b}${ft.x?`<div class="row">${ft.x}</div>`:''}</div></form>`;
+ dlg.querySelector('.db').scrollTop=s;if(f&&dlg.contains($(f)))$(f).focus()}
+const target=(k,date='')=>({date,time:chan(k)?.time||'',format:P(chan(k)).f[0],caption:'',posted:false,url:''});
+const blank=()=>({title:'',notes:'',file:'',stage:0,tag:'',camp:'',cover:'',targets:{}});
+const saveStrat=x=>write('meta/strategy',hasStrat?'update':'set',x);
+function openItem(id,k){const it=items.get(id);if(!it)return;const d={...blank(),...clone(strip(it))};d.targets=Object.fromEntries(Object.entries(d.targets||{}).filter(([,t])=>t));openDlg({kind:'item',id,d,c:k})}
+// send only what changed, so two devices do not overwrite each other
+function diff(a,b){const o={};for(const k in b)if(k!=='targets'&&JSON.stringify(a[k])!==JSON.stringify(b[k]))o[k]=b[k];
+ const t={};for(const k of new Set([...Object.keys(a.targets||{}),...Object.keys(b.targets||{})])){const x=a.targets[k],y=b.targets[k];if(!y)t[k]=null;else if(!x)t[k]=y;else{const z={};for(const f in y)if(x[f]!==y[f])z[f]=y[f];if(Object.keys(z).length)t[k]=z}}
+ if(Object.keys(t).length)o.targets=t;return o}
+async function save(){const e=ed;if(!e||e.busy)return;const d=e.d;let job,msg='Saved';
+ if(e.kind==='item'){d.title=d.title.trim();if(!d.title){e.err='Give it a title first.';drawDlg();return $('f-title').focus()}
+  if(e.id){const x=diff(JSON.parse(e.base),d);if(!Object.keys(x).length)return closeDlg(true);job=()=>write('items/'+e.id,'update',x)}
+  else{const id=e.nid??=newId();job=()=>write('items/'+id,'set',{...d,at:Date.now(),ws:ui.ws==='all'?'':ui.ws});msg=Object.values(d.targets).some(t=>t.date)?'Planned':'Saved to Ideas'}}
+ if(e.kind==='post'){if(!items.get(e.id)?.targets?.[e.k])return closeDlg(true);const u=d.url.trim();if(u&&!/^https:\/\//.test(u)){e.err='The link should start with https://';return drawDlg()}
+  const old=items.get(e.id).targets[e.k];job=()=>write('items/'+e.id,'update',{targets:{[e.k]:{posted:true,url:u,date:d.date||today()}}});msg=()=>toast('Marked as posted','Undo',()=>write('items/'+e.id,'update',{targets:{[e.k]:{posted:false,url:old.url||'',date:old.date||''}}}).catch(fail))}
+ if(e.kind==='stats'){const n=x=>Math.max(0,Math.round(+x||0));job=()=>write('items/'+e.id,'update',{targets:{[e.k]:{views:n(d.views),likes:n(d.likes),comments:n(d.comments),saves:n(d.saves),time:d.time}}});msg='Results saved'}
+ if(e.kind==='pillar'||e.kind==='camp'){d.n=d.n.trim();if(!d.n){e.err='Give it a name.';return drawDlg()}if(e.kind==='camp'&&(!okDate(d.from)||!okDate(d.to)||d.to<d.from)){e.err='Pick a start date and a later end date.';return drawDlg()}
+  if(e.kind==='pillar')d.p=Math.max(0,Math.min(100,+d.p||0));const id=e.id||(e.nid??='s'+newId());job=()=>saveStrat({[e.kind==='pillar'?'p':'c']:{[id]:d}})}
+ if(e.kind==='chan'){d.name=d.name.trim();if(!d.name){e.err='Give the channel a name.';drawDlg();return}d.goal=Math.max(0,Math.min(50,Math.round(+d.goal||0)));const id=e.id||(e.nid??='c'+newId());job=()=>write('channels/'+id,e.id?'update':'set',e.id?d:{...d,order:Math.max(0,...chans.map(c=>c.order||0))+1})}
+ e.busy=true;e.err='';drawDlg();
+ try{await job();if(ed===e)closeDlg(true);typeof msg==='function'?msg():toast(msg)}
+ catch(x){e.busy=false;e.err='Not saved. '+why(x);if(ed===e)drawDlg()}}
+function del(id){const it=items.get(id);if(!it)return;const b=clone(strip(it));write('items/'+id,'delete').then(()=>toast('Deleted “'+b.title.slice(0,40)+'”','Undo',()=>write('items/'+id,'set',b).catch(fail))).catch(fail)}
+
+/* Claude */
+const about=c=>`${c.name} (${P(c).n}, ${WS[c.ws]||''} channel${c.about?'; about: '+c.about:''})`;
+const aiErr=e=>e?.code==='rate_limited'?'Claude is busy or your limit is reached. Try again later.':e?.code==='not_granted'?'Claude needs your permission to help here.':'That did not work. Try again.';
+async function askIdeas(){const c=chan(ai.ch);if(!c||ai.busy)return;ai.busy=true;ai.err='';render();
+ const seen=[...items.values()].filter(i=>i.targets?.[c.id]).slice(-30).map(i=>i.title);
+ try{const r=await sample.json(`Suggest 6 specific, original content ideas for this channel: ${about(c)}.\n${ai.topic?'Topic: '+ai.topic+'\n':''}Language for title and hook: ${ai.lang}${ai.lang===LANG[0]?' (Telugu words in Latin letters mixed with English, as Telugu creators speak)':''}.\nAlready planned, do not repeat: ${JSON.stringify(seen)}\nThe hook is the first spoken or written line, at most 25 words. Do not invent statistics. Format must be one of ${JSON.stringify(P(c).f)}.\nReply with only a JSON array: [{"title":"","hook":"","format":""}]`);
+  const l=Array.isArray(r)?r:r?.ideas;if(!Array.isArray(l)||!l.length)throw 0;
+  ai.out=l.slice(0,8).filter(o=>o?.title).map(o=>({title:String(o.title).slice(0,300),hook:String(o.hook||''),format:P(c).f.includes(o.format)?o.format:P(c).f[0],ch:c.id}))}
+ catch(e){ai.err=aiErr(e)}ai.busy=false;render()}
+async function askCaps(){const e=ed,cs=chans.filter(c=>e.d.targets[c.id]);if(!e.d.title.trim()){e.err='Add a title first, so Claude knows the topic.';return drawDlg()}
+ e.ai=true;e.err='';drawDlg();
+ try{const r=await sample.json(`Write a ready-to-post caption for each channel below, all about the same piece of content but fitted to each platform.\nTitle: ${e.d.title}\nNotes: ${e.d.notes.slice(0,6000)}\nLanguage: ${ai.lang}${ai.lang===LANG[0]?' (Telugu words in Latin letters mixed with English)':''}.\nChannels:\n${cs.map(c=>`id ${c.id}: ${about(c)}, format ${e.d.targets[c.id].format}`).join('\n')}\nYouTube: first line is the video title under 70 characters, then a blank line and a short description. Instagram and Facebook: strong first line, short body, one ask, at most 5 hashtags. X: under 270 characters unless the format is Thread. Use only facts from the title and notes. No links you do not have.\nReply with only a JSON object mapping channel id to caption string.`);
+  e.prop={};for(const c of cs)if(typeof r?.[c.id]==='string')e.prop[c.id]=r[c.id];if(!Object.keys(e.prop).length)throw 0}
+ catch(x){e.err=aiErr(x)}e.ai=false;if(ed===e)drawDlg()}
+
+async function askSug(){if(sgBusy)return;const cs=shown();if(!cs.length)return;sgBusy=true;sgErr='';render();const T=today();
+ const info=cs.map(c=>{const n=every().filter(p=>p.k===c.id&&p.t.date>=T&&p.t.date<plus(T,7)).length,l=results(c.id).sort((a,b)=>b.t.views-a.t.views).slice(0,3).map(p=>`${p.it.title} (${p.t.format}, ${p.t.views} views)`);return`id ${c.id}: ${about(c)}; planned next 7 days: ${n}${+c.goal?' of '+c.goal:''}; formats: ${P(c).f.join('/')}${l.length?'; best posts: '+l.join(' | '):''}`});
+ const mix=Object.values(strat.p||{}).filter(Boolean).map(x=>`${x.n} ${x.p}%`);
+ try{const r=await sample.json(`You plan content for a creator with several channels. Suggest 5 specific posts for the channels that need them most in the next 7 days.\nChannels:\n${info.join('\n')}\n${mix.length?'Topic targets: '+mix.join(', ')+'\n':''}Recent and planned titles, do not repeat: ${JSON.stringify([...items.values()].slice(-60).map(i=>i.title))}\nLanguage of title and hook: ${ai.lang}${ai.lang===LANG[0]?' (Telugu words in Latin letters mixed with English)':''}. The why is one short plain English sentence that uses only the facts above; never invent numbers.\nReply with only a JSON array: [{"channel":"id","title":"","hook":"","format":"","topic":"","why":""}]`);
+  const l=(Array.isArray(r)?r:[]).filter(o=>o?.title&&cs.some(c=>c.id===o.channel)).slice(0,6);if(!l.length)throw 0;const ex=[];
+  sugs=l.map((o,i)=>{const c=chan(o.channel),date=suggest(c.id,null,ex,plus(T,1),7);ex.push({k:c.id,d:date});const title=String(o.title).slice(0,300);return{u:'u'+Date.now()+i,k:c.id,title,notes:String(o.hook||''),format:P(c).f.includes(o.format)?o.format:P(c).f[0],tag:String(o.topic||'').slice(0,60),why:String(o.why||'').slice(0,200),cover:coverOf({title}),date,time:c.time||bestHour(c.id,date)}})}
+ catch(e){sgErr=aiErr(e)}sgBusy=false;render()}
+async function askReview(){if(rvBusy)return;rvBusy=true;render();const T=today(),l=posts().filter(p=>p.t.date>=plus(T,-27)&&p.t.date<=plus(T,7)).map(p=>`${p.t.date} ${p.t.time||''} ${p.c.name} ${P(p.c).n} ${p.t.format} "${p.it.title}" topic:${p.it.tag||'none'} ${p.t.posted?`posted views:${p.t.views||'unknown'} likes:${p.t.likes||0} comments:${p.t.comments||0} saves:${p.t.saves||0}`:'planned'}`);
+ try{if(!l.length){review='There are no posts in the last four weeks to review yet.'}else{const r=await sample(`Review this creator's content plan. Today is ${T}. Weekly goals: ${shown().map(c=>c.name+' '+P(c).n+' '+(c.goal||'none')).join(', ')}.\nPosts:\n${l.join('\n')}\n\nWrite at most 130 words in ${ai.lang}, plain text with no markdown: what worked, what is missing, and three concrete changes for next week. Use only these facts. If there are too few numbers to judge, say so.`);review=r.text}}
+ catch(e){review=aiErr(e)}rvBusy=false;render()}
+
+/* actions */
+const A={
+ view(b){ui.view=b.dataset.v;history.replaceState(null,'','#'+ui.view);render();scrollTo(0,0)},
+ only(b){ui.ch=ui.ch===b.dataset.c?'':b.dataset.c;render()},
+ look(b){look=b.dataset.v;const e=document.documentElement;if(look==='auto')delete e.dataset.look;else e.dataset.look=look;try{localStorage.setItem('cp-look',look)}catch{}render()},
+ ws(b){ui.ws=b.dataset.v;remember();render()},
+ wk(b){const n=+b.dataset.n;ui.wk=n?plus(ui.wk,n):monday(today());render()},
+ mo(b){const n=+b.dataset.n,d=dt(ui.mo);if(n){d.setMonth(d.getMonth()+n);ui.mo=iso(d);ui.day=ui.mo}else{ui.day=today();ui.mo=ui.day.slice(0,8)+'01'}render()},
+ day(b){ui.day=b.dataset.d;render()},
+ new(b){const d=blank(),k=b.dataset.c,o=b.dataset.d||'';if(k){d.targets[k]=target(k,o);if(b.dataset.t)d.targets[k].time=b.dataset.t}else if(o&&ui.ch)d.targets[ui.ch]=target(ui.ch,o);
+  if(b.dataset.h)d.title=b.dataset.h+': ';if(b.id==='newb'&&$('capt').value.trim()){d.title=$('capt').value.trim();$('capt').value=''}
+  openDlg({kind:'item',id:null,d,day:o,base:JSON.stringify(blank())});$('f-title').focus()},
+ open(b){openItem(b.dataset.i,b.dataset.c)},
+ post(b){const t=items.get(b.dataset.i)?.targets?.[b.dataset.c];if(t)openDlg({kind:'post',id:b.dataset.i,k:b.dataset.c,d:{date:t.date&&t.date<=today()?t.date:today(),url:t.url||''}})},
+ del(b){const id=b.dataset.i||ed?.id;if(ed)closeDlg(true);del(id)},
+ dup(){const d=clone(ed.d);d.title+=' (copy)';for(const t of Object.values(d.targets))Object.assign(t,{date:'',posted:false,url:'',views:'',likes:'',comments:'',saves:''});openDlg({kind:'item',id:null,d,base:JSON.stringify(blank())})},
+ pick(b){const k=b.dataset.c,t=ed.d.targets;ed.shelf??={};if(t[k]){ed.shelf[k]=t[k];delete t[k]}else t[k]=ed.shelf[k]||target(k,ed.day||'');drawDlg()},
+ auto(){const ex=[];for(const[k,t]of Object.entries(ed.d.targets)){if(t.posted)continue;if(!t.date)t.date=suggest(k,ed.id,ex);if(!t.time)t.time=bestHour(k,t.date);ex.push({k,d:t.date})}drawDlg()},
+ same(){const l=chans.filter(c=>ed.d.targets[c.id]).map(c=>ed.d.targets[c.id]),f=l.find(t=>t.date)?.date;if(!f){ed.err='Pick a date for one channel first.';return drawDlg()}l.forEach(t=>{if(!t.posted)t.date=f});ed.err='';drawDlg()},
+ write(){askCaps()},sugg(){askSug()},review(){askReview()},cover(b){ed.d.cover=b.dataset.n;drawDlg()},
+ usebest(b){const t=ed.d.targets[b.dataset.c],h=+b.dataset.h;t.date=nextDay(+b.dataset.d,h);t.time=hhmm(h);drawDlg()},
+ nosug(b){sugs=sugs.filter(x=>x.u!==b.dataset.n);render()},
+ addsug(b){const n=b.dataset.n,a=sugs.find(x=>x.u===n);b.disabled=true;
+  if(a){if(a.w)return;a.w=1;write('items/'+newId(),'set',{...blank(),title:a.title,notes:a.notes,tag:a.tag,cover:a.cover,at:Date.now(),ws:chan(a.k)?.ws||'',targets:{[a.k]:{...target(a.k,a.date),time:a.time,format:a.format}}}).then(()=>{sugs=sugs.filter(x=>x!==a);render();toast('Planned for '+fmt(a.date))}).catch(e=>{a.w=0;fail(e);render()});return}
+  const f=fillers().find(x=>x.id===n);if(!f)return render();const had=items.get(n).targets?.[f.k];write('items/'+n,'update',{targets:{[f.k]:{...target(f.k),...had,date:f.date,time:f.time}}}).then(()=>toast('Planned for '+fmt(f.date),'Undo',()=>write('items/'+n,'update',{targets:{[f.k]:had?{date:had.date||'',time:had.time||''}:null}}).catch(fail))).catch(e=>{fail(e);render()})},
+ stats(b){const t=items.get(b.dataset.i)?.targets?.[b.dataset.c];if(t)openDlg({kind:'stats',id:b.dataset.i,k:b.dataset.c,d:{views:t.views||'',likes:t.likes||'',comments:t.comments||'',saves:t.saves||'',time:t.time||''}})},
+ pillar(b){const x=strat.p?.[b.dataset.n];openDlg({kind:'pillar',id:x?b.dataset.n:null,d:{n:x?.n||'',p:x?.p??''}})},
+ camp(b){const x=strat.c?.[b.dataset.n];openDlg({kind:'camp',id:x?b.dataset.n:null,d:{n:x?.n||'',from:x?.from||'',to:x?.to||'',goal:x?.goal??''}})},
+ rmstrat(){const f=ed.kind==='pillar'?'p':'c',id=ed.id,x=clone(strat[f][id]);closeDlg(true);saveStrat({[f]:{[id]:null}}).then(()=>toast('Deleted “'+x.n+'”','Undo',()=>saveStrat({[f]:{[id]:x}}).catch(fail))).catch(fail)},
+ useprop(b){const k=b.dataset.c;ed.d.targets[k].caption=ed.prop[k];delete ed.prop[k];drawDlg()},
+ noprop(b){delete ed.prop[b.dataset.c];drawDlg()},
+ close(){closeDlg()},discard(){closeDlg(true)},stay(){ed.ask=false;drawDlg()},
+ undo(){const f=undo;$('toast').hidden=true;undo=null;f?.()},
+ async copycap(){try{await navigator.clipboard.writeText($('qt').textContent);$('cpd').textContent='Copied'}catch{getSelection().selectAllChildren($('qt'));$('cpd').textContent='Copy was blocked. The text is selected, so press Ctrl or Cmd and C.'}},
+ async copyweek(){const ds=[...Array(7)].map((_,i)=>plus(ui.wk,i)),ps=posts(),s=ds.map(d=>{const l=ps.filter(p=>p.t.date===d);return l.length?fmt(d)+'\n'+l.map(p=>`- ${p.c.name} ${P(p.c).n}, ${p.t.format}${p.t.time?', '+clock(p.t.time):''}: ${p.it.title}${p.t.posted?' (posted)':''}`).join('\n'):''}).filter(Boolean).join('\n\n');
+  if(!s)return toast('Nothing planned this week yet');try{await navigator.clipboard.writeText(s);toast('Week copied')}catch{toast('Your browser blocked copying')}},
+ chan(b){const c=chan(b.dataset.c),e={name:'',platform:'yt',ws:ui.ws==='per'?'per':'pro',goal:0,time:'',about:'',color:COL[chans.length%8]};if(c)for(const k in e)e[k]=c[k]??e[k];openDlg({kind:'chan',id:c?.id||null,d:e})},
+ color(b){ed.d.color=b.dataset.v;drawDlg()},
+ hide(){const id=ed.id;closeDlg(true);write('channels/'+id,'update',{off:true}).then(()=>toast('Channel hidden. Its posts are kept.','Undo',()=>write('channels/'+id,'update',{off:false}).catch(fail))).catch(fail)},
+ unhide(b){write('channels/'+b.dataset.c,'update',{off:false}).catch(fail)},
+ keep(b){const o=ai.out[+b.dataset.n];if(!o||o.w)return;o.w=1;write('items/'+newId(),'set',{...blank(),title:o.title,notes:o.hook,at:Date.now(),ws:chan(o.ch)?.ws||'',targets:{[o.ch]:{...target(o.ch),format:o.format}}}).then(()=>{ai.out=ai.out.filter(x=>x!==o);render();toast('Saved to Ideas')}).catch(e=>{o.w=0;fail(e)})},
+ drop(b){ai.out.splice(+b.dataset.n,1);render()},
+ async csv(){const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},r=[['Title','Stage','Tag','Workspace','Channel','Platform','Format','Date','Time','Posted','Link','Views','Likes','Comments','Saves','Caption','Notes','File']];
+  for(const it of items.values()){const t=tg(it),s=isDone(it)?'Posted':STAGES[it.stage||0];if(!t.length)r.push([it.title,s,it.tag,WS[it.ws]||'','','','','','','','','','','','','',it.notes,it.file]);for(const[k,x]of t){const c=chan(k);r.push([it.title,s,it.tag,WS[c.ws],c.name,P(c).n,x.format,x.date,x.time,x.posted?'Yes':'No',x.url,x.views,x.likes,x.comments,x.saves,x.caption,it.notes,it.file])}}
+  try{await downloads.save({filename:'content-plan-'+today()+'.csv',data:'\ufeff'+r.map(x=>x.map(q).join(',')).join('\r\n')})}catch{toast('Download did not finish')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b)});
+document.addEventListener('pointerdown',()=>down=true,true);for(const x of['pointerup','pointercancel','dragend'])document.addEventListener(x,()=>{down=false;setTimeout(flush,0)},true);
+main.addEventListener('focusout',()=>setTimeout(flush,0));
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});dlg.addEventListener('close',()=>{ed=null});
+const setF=e=>{const f=e.target.dataset?.f;if(!f||!ed)return;const v=e.target.type==='checkbox'?e.target.checked:f==='stage'?+e.target.value:e.target.value;
+ if(f.startsWith('t.')){const i=f.lastIndexOf('.'),k=f.slice(2,i),t=ed.d.targets[k];if(t){t[f.slice(i+1)]=v;if(f.endsWith('.posted')&&v&&!t.date)t.date=today()}}else ed.d[f]=v};
+dlg.addEventListener('input',setF);
+dlg.addEventListener('change',e=>{setF(e);if(e.target.id==='edl'){ai.lang=e.target.value;remember()}if(/\.(date|posted)$/.test(e.target.dataset.f||''))setTimeout(()=>ed&&!down&&drawDlg(),0)});
+// The page's frame may block form submission without an error, so buttons and Enter call this directly.
+function send(id){
+ if(id==='dform')save();if(id==='ask')askIdeas();
+ if(id==='cap'){const i=$('capt'),v=i.value.trim();if(!v)return i.focus();const id=newId();i.value='';write('items/'+id,'set',{...blank(),title:v,at:Date.now(),ws:ui.ws==='all'?'':ui.ws}).then(()=>toast('Saved to Ideas','Plan it',()=>openItem(id))).catch(x=>{if(!i.value)i.value=v;fail(x)})}}
+document.addEventListener('submit',e=>{e.preventDefault();send(e.target.id)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.form&&b.type==='submit'&&!b.disabled){e.preventDefault();send(b.form.id)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.isComposing&&!e.repeat&&t.tagName==='INPUT'&&t.type!=='checkbox'&&t.form){e.preventDefault();send(t.form.id)}});
+main.addEventListener('input',e=>{if(e.target.id==='ait')ai.topic=e.target.value});
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='bc'){ui.bc=t.value;t.blur();render()}if(t.id==='aic')ai.ch=t.value;if(t.id==='ail'){ai.lang=t.value;remember()}if(t.dataset.stage){t.blur();stage(t.dataset.stage,+t.value)}});
+function stage(id,n){const it=items.get(id),o=it?.stage||0;if(!it||o===n)return;write('items/'+id,'update',{stage:n}).then(()=>toast('Moved to '+STAGES[n],'Undo',()=>write('items/'+id,'update',{stage:o}).catch(fail))).catch(e=>{fail(e);render()})}
+$('fc').addEventListener('change',e=>{ui.ch=e.target.value;render()});$('q').addEventListener('input',e=>{ui.q=e.target.value.trim();render()});
+main.addEventListener('dragstart',e=>{const b=e.target.closest?.('[draggable=true]');if(!b)return;dragging={i:b.dataset.i,c:b.dataset.c};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.dataset.i)});
+const zone=e=>dragging&&e.target.closest?.(dragging.c?'[data-d].cell,.md':'.pc[data-s]'),clr=()=>main.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+main.addEventListener('dragover',e=>{const z=zone(e);clr();if(z){e.preventDefault();z.classList.add('over')}});
+main.addEventListener('drop',e=>{const z=zone(e),g=dragging;clr();dragging=null;down=false;if(!z)return;e.preventDefault();g.c?move(g.i,g.c,z.dataset.d):stage(g.i,+z.dataset.s)});
+document.addEventListener('dragend',()=>{dragging=null;clr();setTimeout(flush,0)});
+const route=()=>{const h=location.hash.slice(1);if(h in VIEWS&&h!==ui.view){ui.view=h;render()}};addEventListener('hashchange',route);
+let T0=today();setInterval(()=>{if(today()!==T0){if(ui.wk===monday(plus(T0,1)))ui.wk=monday(plus(today(),1));T0=today();render(true)}},60000);
+
+async function start(s){
+ if(s?.ui){Object.assign(ui,s.ui);Object.assign(ai,s.ai,{busy:false});sugs=s.sugs||[];review=s.review||'';$('capt').value=s.cap||'';$('q').value=ui.q}
+ const h=location.hash.slice(1);if(h in VIEWS)ui.view=h;
+ render();if(s?.ed)openDlg({...s.ed,busy:false,ai:false});
+ const redraw=()=>ed&&!dlg.contains(document.activeElement)&&drawDlg();
+ const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
+ use('sample').then(x=>{sample=x||null;if(x){render(true);redraw()}});use('downloads').then(x=>{downloads=x||null;if(x)render(true)});
+ db=await use('db')||null;
+ if(!db){gone='Your plan cannot load here. Open this page on claude.ai while signed in.';return render()}
+ const slow=setTimeout(()=>{gone='Your plan is taking long to load. It may be out of date until the connection is back.';render(true)},10000);
+ const ok=()=>{if(live.c&&live.i&&live.s){clearTimeout(slow);gone=''}render(true)};
+ const bad=()=>{clearTimeout(slow);gone='The connection to your saved plan was lost. Reload the page to try again.';render(true)};
+ db.collection('channels').onSnapshot(q=>{chans=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order||0)-(b.order||0));if(!q.metadata.fromCache)live.c=true;ok()},bad);
+ db.doc('meta/strategy').onSnapshot(q=>{strat=q.exists?q.data():{};if(!q.metadata.fromCache){live.s=true;hasStrat=q.exists}ok()},bad);
+ db.collection('items').onSnapshot(q=>{items=new Map(q.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(!q.metadata.fromCache)live.i=true;ok()},bad)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({ui,ai,ed,sugs,review,cap:$('capt').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
